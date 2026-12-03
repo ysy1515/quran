@@ -9,7 +9,7 @@ import { syncPrayerNotifications } from "@/lib/prayerNotifications";
 import { shouldPlayFullAdhanOnTap } from "@/lib/notificationTap";
 import { muezzinFor } from "@/lib/muezzins";
 import { playAdhan } from "@/lib/adhanPlayer";
-import { maybeRequestReview, recordReviewVisit } from "@/lib/appReview";
+import { isReadingRoute, maybeRequestReview, recordReviewVisit, reviewStore } from "@/lib/appReview";
 
 const RESYNC_INTERVAL_MS = 30 * 60_000;
 
@@ -24,21 +24,43 @@ export default function AppEffects() {
   const coords = useCoords();
   const { resolvedTheme } = useTheme();
 
-  // Ask only on the home screen, after established use, never over the reader.
+  // Count days of use, and offer a pending achievement (an athkar session or a
+  // wird portion just finished) to StoreKit once the reader is closed. Opening
+  // or resuming the app never creates a request by itself.
   useEffect(() => {
     if (getCapacitorPlatform() !== "ios") return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const consider = () => {
+    // Schedule one attempt for a pending achievement. Only a new pending
+    // achievement re-arms the timer, so store writes cannot keep postponing it.
+    let armedFor: number | null = null;
+    const offer = () => {
+      const pending = reviewStore.get().pending;
+      if (!pending || isReadingRoute(route) || document.visibilityState !== "visible") return;
+      if (armedFor === pending.at) return;
+      armedFor = pending.at;
       clearTimeout(timer);
-      if (document.visibilityState !== "visible") return;
+      timer = setTimeout(() => {
+        armedFor = null;
+        if (document.visibilityState === "visible") void maybeRequestReview(route);
+      }, 1500);
+    };
+    const consider = () => {
+      if (document.visibilityState !== "visible") {
+        clearTimeout(timer);
+        armedFor = null;
+        return;
+      }
       recordReviewVisit();
-      if (route === "/") timer = setTimeout(() => {
-        if (document.visibilityState === "visible") void maybeRequestReview();
-      }, 4000);
+      offer();
     };
     consider();
+    const unsubscribe = reviewStore.subscribe(offer);
     document.addEventListener("visibilitychange", consider);
-    return () => { clearTimeout(timer); document.removeEventListener("visibilitychange", consider); };
+    return () => {
+      clearTimeout(timer);
+      unsubscribe();
+      document.removeEventListener("visibilitychange", consider);
+    };
   }, [route]);
 
   // Settings or location changed: bring the pending prayer notifications in line.
