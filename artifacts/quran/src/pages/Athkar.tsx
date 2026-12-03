@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 import { ATHKAR_CATEGORIES } from "@/data/athkar";
+import { HISN_CHAPTERS, hisnChapter, searchHisn } from "@/data/hisn";
+import { athkarListHref, clearAthkarBookmark, useAthkarBookmark } from "@/lib/athkarBookmark";
 import Screen from "@/components/shell/Screen";
 import FeatureArt, { type FeatureArtName } from "@/components/art/FeatureArt";
 import { Icon } from "@/components/icons/Icon";
@@ -62,6 +64,16 @@ export default function Athkar() {
       if (!c || c.comingSoon || c.items.length === 0) continue;
       list.push({ id: c.id, href: `/athkar/${c.id}`, title: l.short ?? c.title, art: l.art, tone: l.tone, wide: l.wide });
     }
+    // Hisn al-Muslim: the whole book, after the existing sections.
+    list.push({
+      id: "hisn",
+      href: "/athkar/hisn",
+      title: "حصن المسلم",
+      hint: `${ar(HISN_CHAPTERS.length)} بابًا من أذكار الكتاب والسنة`,
+      art: "quran",
+      tone: 3,
+      wide: true,
+    });
     list.push({
       id: "tasbeeh",
       href: "/dhikr",
@@ -81,6 +93,13 @@ export default function Athkar() {
       (c) => !c.comingSoon && (c.title.includes(q) || c.description?.includes(q) || c.items.some((i) => i.text.includes(q))),
     );
   }, [q]);
+  const hisnResults = useMemo(() => (q ? searchHisn(q) : []), [q]);
+  const bookmark = useAthkarBookmark();
+  const bookmarkTitle = bookmark
+    ? /^hisn-(\d+)$/.test(bookmark.list)
+      ? hisnChapter(Number(bookmark.list.slice(5)))?.title
+      : ATHKAR_CATEGORIES.find((c) => c.id === bookmark.list)?.title
+    : undefined;
 
   return (
     <Screen
@@ -115,24 +134,65 @@ export default function Athkar() {
     >
       <div className="screen__inner pb-8">
         {q ? (
-          results.length ? (
-            <ListSection title={`${ar(results.length)} نتيجة`}>
-              {results.map((c) => (
-                <ListRow key={c.id} href={`/athkar/${c.id}`} label={c.title} hint={c.description} value={ar(c.items.length)} />
-              ))}
-            </ListSection>
+          results.length || hisnResults.length ? (
+            <>
+              {results.length > 0 && (
+                <ListSection title={`${ar(results.length)} قسم`}>
+                  {results.map((c) => (
+                    <ListRow key={c.id} href={`/athkar/${c.id}`} label={c.title} hint={c.description} value={ar(c.items.length)} />
+                  ))}
+                </ListSection>
+              )}
+              {hisnResults.length > 0 && (
+                <ListSection title={`حصن المسلم: ${ar(hisnResults.length)} باب`}>
+                  {hisnResults.slice(0, 30).map((r) => (
+                    <ListRow
+                      key={r.chapter.id}
+                      href={r.matches.length ? `/athkar/hisn/${r.chapter.id}?d=${r.matches[0].n}` : `/athkar/hisn/${r.chapter.id}`}
+                      label={r.chapter.title}
+                      value={r.matches.length ? `${ar(r.matches.length)} ذكر` : undefined}
+                    />
+                  ))}
+                </ListSection>
+              )}
+            </>
           ) : (
             <p className="text-center text-muted-foreground px-6 py-16">لا توجد نتائج للبحث عن «{q}»</p>
           )
         ) : (
           <div className="grid grid-cols-2 gap-2.5 p-2.5 page-enter" data-testid="athkar-grid">
-            {tiles.map((t) => (
+            {tiles.slice(0, 2).map((t) => (
+              <TileCard key={t.id} tile={t} />
+            ))}
+            {bookmark && bookmarkTitle && (
+              <div className="col-span-2 card flex items-center gap-2 ps-4 pe-2 py-2" data-testid="athkar-continue">
+                <Link href={`${athkarListHref(bookmark.list)}?resume=1`} className="flex-1 min-w-0 flex items-center gap-3 py-1.5" data-testid="athkar-continue-link">
+                  <span className="w-10 h-10 rounded-full grid place-items-center bg-gold/15 text-gold-deep dark:text-gold flex-none" aria-hidden="true">
+                    <Icon name="bookmark" size={20} filled />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block font-bold text-foreground">متابعة الأذكار</span>
+                    <span className="block text-sm text-muted-foreground truncate">{bookmarkTitle}</span>
+                  </span>
+                </Link>
+                <button
+                  type="button"
+                  className="w-11 h-11 grid place-items-center rounded-full text-muted-foreground active:scale-95"
+                  onClick={clearAthkarBookmark}
+                  aria-label="إزالة فاصل الأذكار"
+                  data-testid="athkar-continue-remove"
+                >
+                  <Icon name="x" size={20} />
+                </button>
+              </div>
+            )}
+            {tiles.slice(2).map((t) => (
               <TileCard key={t.id} tile={t} />
             ))}
           </div>
         )}
         <p className="mx-4 mt-4 text-center text-xs text-muted-foreground leading-relaxed">
-          الأذكار مستمدة من الأحاديث النبوية الصحيحة، للمزيد راجع كتب الأذكار المعتمدة
+          نصوص الأذكار من كتاب «حصن المسلم» للشيخ سعيد بن علي بن وهف القحطاني. اضغط ⓘ بجانب أي ذكر لمعرفة فضله ومصدره
         </p>
       </div>
     </Screen>
