@@ -6,7 +6,11 @@
 //   * every hadith text below is quoted from the Dorar Sunniyyah hadith
 //     encyclopedia (https://dorar.net/hadith), with the scholar, book, number and
 //     ruling exactly as shown there. Checked 2026-12-03.
-// A dhikr with no entry, or with no `virtues`, shows NO_VIRTUE_TEXT.
+// Every dhikr 1–267 has an entry (here or in virtues-rest.ts). An entry with no
+// `virtues` shows NO_VIRTUE_TEXT. A number without an entry would show
+// NOT_REVIEWED_TEXT; that is kept only as a safety fallback.
+
+import { DHIKR_INFO_REST } from "./virtues-rest";
 
 export const NO_VIRTUE_TEXT = "لم نثبت فضلًا خاصًا لهذا الذكر من المصادر التي راجعناها";
 
@@ -44,7 +48,7 @@ const muslim = (ref: string): Evidence => ({ by: "مسلم", book: "صحيح م�
 const albani = (book: string, ref: string, grade: string): Evidence => ({ by: "الألباني", book, ref, grade });
 const ibnBaz = (book: string, ref: string, grade: string): Evidence => ({ by: "ابن باز", book, ref, grade });
 
-export const DHIKR_INFO: Record<number, DhikrInfo> = {
+const DHIKR_INFO_DAILY: Record<number, DhikrInfo> = {
   // ------------------------------------------------ أذكار الصباح والمساء (باب 27)
   75: {
     sources: [albani("صحيح الترغيب", "662", "صحيح")],
@@ -334,6 +338,8 @@ export const DHIKR_INFO: Record<number, DhikrInfo> = {
   },
   247: { sources: [albani("شرح الطحاوية", "178", "صحيح")] },
 };
+
+export const DHIKR_INFO: Record<number, DhikrInfo> = { ...DHIKR_INFO_DAILY, ...DHIKR_INFO_REST };
 
 export function dhikrInfo(n: number): DhikrInfo {
   return DHIKR_INFO[n] ?? {};

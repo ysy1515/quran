@@ -61,9 +61,9 @@ export function hisnChapter(id: number): HisnChapter | undefined {
  * Where the published REPEAT (1) disagrees with the count the text itself states,
  * the badge follows the text. The text is never changed. Listed in the docs.
  */
-const COUNT_FROM_TEXT: Record<number, number> = { 83: 7, 130: 3, 148: 7 };
+const COUNT_FROM_TEXT: Record<number, number> = { 83: 7, 119: 3, 130: 3, 148: 7 };
 /** Items that combine several counts inside their text; the badge points to the text. */
-const COUNT_IN_TEXT = new Set([66, 106, 114, 138]);
+const COUNT_IN_TEXT = new Set([31, 66, 67, 106, 114, 138, 195, 217, 236, 239, 243]);
 
 export type CountLabel = { kind: "times"; times: number } | { kind: "inText" };
 

@@ -73,11 +73,15 @@ test("«فضل الذكر ومصدره» shows a verified virtue with its source
   await expect(sheet.getByTestId("dhikr-no-virtue")).toBeVisible();
   await expect(sheet.getByTestId("dhikr-unestablished")).toContainText("السلسلة الضعيفة");
   await page.keyboard.press("Escape");
-  // A dhikr whose evidence was not reviewed yet never claims a review.
+  // Hisn chapters outside the daily sections are reviewed too.
   await page.goto("/athkar/hisn/1");
+  await page.locator('[data-dhikr="2"]').getByTestId("dhikr-info-btn").click();
+  await expect(sheet.getByTestId("dhikr-virtue")).toContainText("استُجيبَ له");
+  await expect(sheet.getByTestId("dhikr-evidence").first()).toContainText("صحيح البخاري");
+  await page.keyboard.press("Escape");
   await page.locator('[data-dhikr="1"]').getByTestId("dhikr-info-btn").click();
-  await expect(sheet.getByTestId("dhikr-not-reviewed")).toBeVisible();
-  await expect(sheet.getByTestId("dhikr-no-virtue")).toHaveCount(0);
+  await expect(sheet.getByTestId("dhikr-no-virtue")).toBeVisible();
+  await expect(sheet.getByTestId("dhikr-not-reviewed")).toHaveCount(0);
 });
 
 test("every dhikr card has an info button and a bookmark button", async ({ page }) => {

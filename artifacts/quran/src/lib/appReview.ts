@@ -8,10 +8,11 @@ import { createLocalStore } from "./localStore";
 // whether a prompt was shown or a rating left, so nothing here records "rated".
 //
 // When: only right after a real achievement (finishing an athkar session or a
-// wird portion), never on launch or while reading. Our own limits on top of
-// Apple's: at most 3 requests in any 30 days, at least 3 days apart, only after
-// 3 days and 3 distinct days of use, and not within 30 days of the person opening
-// the store page themselves. Every request and every skipped moment is logged
+// wird portion), never on launch or while reading. Our limits match Apple's
+// (at most 3 requests in any 365 days) and its advice to wait a week or two
+// between requests, which also keeps within the owner's rule of at most 3 a month
+// and 3 days apart: at least 14 days apart, only after 3 days and 3 distinct days
+// of use, and not within 30 days of the person opening the store page themselves. Every request and every skipped moment is logged
 // locally (native Preferences on iOS), so reopening the app never asks again.
 
 export type ReviewMomentKind = "athkar" | "wird";
@@ -33,9 +34,9 @@ const DAY = 86_400_000;
 export const REVIEW_RULES = {
   minDaysSinceFirstUse: 3,
   minActiveDays: 3,
-  windowDays: 30,
+  windowDays: 365,
   maxPerWindow: 3,
-  minDaysBetween: 3,
+  minDaysBetween: 14,
   manualCooldownDays: 30,
   /** A pending achievement older than this is dropped instead of prompting later. */
   pendingTtlMs: 10 * 60_000,

@@ -44,6 +44,11 @@ describe("Hisn al-Muslim content", () => {
     expect(countFollowsText(83)).toBe(true);
     expect(hisnCount(hisnDhikr(91))).toEqual({ kind: "times", times: 100 });
     expect(hisnCount(hisnDhikr(106))).toEqual({ kind: "inText" });
+    expect(hisnCount(hisnDhikr(119))).toEqual({ kind: "times", times: 3 });
+    for (const n of [31, 67, 195, 217, 236, 239, 243]) expect(hisnCount(hisnDhikr(n)), `dhikr ${n}`).toEqual({ kind: "inText" });
+    // Reviewed and left as the source has them.
+    expect(hisnCount(hisnDhikr(69))).toEqual({ kind: "times", times: 33 });
+    for (const n of [248, 249, 253]) expect(hisnCount(hisnDhikr(n))).toEqual({ kind: "times", times: 1 });
   });
 });
 
@@ -92,8 +97,9 @@ describe("virtues and sources", () => {
   it("uses the exact sentence when no specific virtue was established", () => {
     expect(NO_VIRTUE_TEXT).toBe("لم نثبت فضلًا خاصًا لهذا الذكر من المصادر التي راجعناها");
     expect(dhikrInfo(77).virtues).toBeUndefined();
-    expect(dhikrInfo(5)).toEqual({});
-    expect(virtueReviewed(5)).toBe(false);
+    expect(dhikrInfo(1).virtues).toBeUndefined();
+    expect(dhikrInfo(9999)).toEqual({});
+    expect(virtueReviewed(9999)).toBe(false);
     expect(virtueReviewed(77)).toBe(true);
   });
 
@@ -102,7 +108,7 @@ describe("virtues and sources", () => {
       expect(() => hisnDhikr(Number(key))).not.toThrow();
       expect(info.virtues && info.unestablished).toBeFalsy();
       const all = [...(info.virtues ?? []).flatMap((v) => v.evidence), ...(info.sources ?? []), ...(info.unestablished?.evidence ?? [])];
-      expect(all.length).toBeGreaterThan(0);
+      if (all.length === 0) expect(info.note?.trim(), `dhikr ${key}`).toBeTruthy();
       for (const e of all) for (const f of [e.by, e.book, e.ref, e.grade]) expect(f.trim()).not.toBe("");
       for (const v of info.virtues ?? []) expect(v.evidence.length).toBeGreaterThan(0);
     }
@@ -114,8 +120,13 @@ describe("virtues and sources", () => {
     }
   });
 
+  it("reviews the evidence of every one of the 267 athkar", () => {
+    for (let n = 1; n <= 267; n++) expect(virtueReviewed(n), `dhikr ${n}`).toBe(true);
+    expect(Object.keys(DHIKR_INFO)).toHaveLength(267);
+  });
+
   it("does not present weak or disputed virtues as established", () => {
-    for (const n of [75, 80, 81, 83, 87, 98]) {
+    for (const n of [75, 80, 81, 83, 87, 98, 177, 209, 265]) {
       expect(dhikrInfo(n).virtues).toBeUndefined();
       expect(dhikrInfo(n).unestablished).toBeDefined();
     }
