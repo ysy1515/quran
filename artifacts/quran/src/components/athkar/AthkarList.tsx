@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useSearch } from "wouter";
 import { toast } from "sonner";
 import { Icon } from "@/components/icons/Icon";
-import { hisnChapter, hisnCount, type HisnDhikr } from "@/data/hisn";
+import { glueBrackets, hisnChapter, hisnCount, type HisnDhikr } from "@/data/hisn";
 import { copyToClipboard } from "@/lib/clipboard";
 import { ar } from "@/lib/format";
 import { hapticSuccess, hapticTap } from "@/lib/haptics";
@@ -83,7 +83,7 @@ function DhikrCard({ dhikr, index, showChapter, bookmarked, onBookmark, onInfo, 
         </div>
       </div>
       <p className="font-quran text-foreground text-right leading-[2.3] text-[1.2rem] whitespace-pre-line" dir="rtl">
-        {dhikr.text}
+        {glueBrackets(dhikr.text)}
       </p>
       <div className="flex items-center justify-between gap-3 mt-3">
         <span className="text-xs text-muted-foreground leading-relaxed">

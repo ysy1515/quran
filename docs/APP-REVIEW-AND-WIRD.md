@@ -14,19 +14,19 @@ the athkar update they follow these rules (`src/lib/appReview.ts`):
 - Never on first use: at least 3 days since first use and 3 distinct days of use.
 - Never while reading: if the achievement happens in the Mushaf or tafsir, it
   waits until the reader is closed, and is dropped after 10 minutes.
-- At most 3 requests in any 365 days (Apple's own StoreKit cap), at least 14
-  days apart (Apple's guidance of a week or two). This also satisfies the owner's
-  rule of at most 3 a month and at least 3 days apart.
+- At most 5 requests in any 365 days and at least 7 days apart (owner's rule,
+  2026-12-15: about one a week). Apple still shows its prompt at most 3 times in
+  365 days, so later requests may show nothing.
 - Not within 30 days of the person opening the store page themselves.
 - Every request is logged before StoreKit is called, and every achievement that
   the limits skipped is logged as deferred, in native Preferences
   (`quran.review.v1`). Reopening the app never repeats a request.
 
 Only the native StoreKit request is used (`AppReview.requestReview`), never a
-custom prompt or a "do you like the app?" pre-question. StoreKit itself may still
-show nothing, and never shows it if the person turned rating requests off. Our
-limits mirror Apple's (3 in 365 days, a week or two apart), so the app never asks
-StoreKit more often than Apple would display.
+custom prompt or a "do you like the app?" pre-question. The sheet shows the stars;
+tapping one lets the person write the review in the App Store. StoreKit may show
+nothing (Apple's own cap is 3 prompts in 365 days, none in TestFlight, none if the
+person turned rating requests off).
 
 Apple decides whether to display the request and does not expose whether the
 person rated the app. The app records attempts and successful store openings,

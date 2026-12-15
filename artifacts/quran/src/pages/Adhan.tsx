@@ -261,6 +261,11 @@ export default function Adhan() {
                     }`}
                   >
                     {p.label}
+                    {p.key === "asr" && (
+                      <span className="ms-2 text-xs font-normal text-muted-foreground" data-testid="asr-method">
+                        {prefs.madhab === "Hanafi" ? "(حسب المذهب الحنفي)" : "(حسب الجمهور)"}
+                      </span>
+                    )}
                   </span>
                   <span
                     className={`tabular-nums text-[1.125rem] ${isNext ? "font-extrabold text-primary dark:text-gold" : "text-foreground"}`}

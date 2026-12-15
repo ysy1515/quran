@@ -1,5 +1,5 @@
 import Sheet from "@/components/kit/Sheet";
-import { hisnChapter, type HisnDhikr } from "@/data/hisn";
+import { glueBrackets, hisnChapter, type HisnDhikr } from "@/data/hisn";
 import { NOT_REVIEWED_TEXT, NO_VIRTUE_TEXT, VIRTUES_SOURCE, dhikrInfo, virtueReviewed, type Evidence } from "@/data/hisn/virtues";
 import { ar } from "@/lib/format";
 
@@ -42,7 +42,14 @@ export default function DhikrInfoSheet({ dhikr, onClose }: { dhikr: HisnDhikr | 
             {info.virtues?.length ? (
               info.virtues.map((v, i) => (
                 <div key={i} className="mt-1" data-testid="dhikr-virtue">
-                  {v.text ? <Quote>{v.text}</Quote> : <p className="text-sm text-foreground mt-1">الفضل مذكور في نص الحديث نفسه.</p>}
+                  {v.text ? (
+                    <Quote>{v.text}</Quote>
+                  ) : v.quoteDhikr ? (
+                    <>
+                      <p className="text-sm text-muted-foreground mt-1">الفضل في الحديث نفسه كما ورد في الكتاب:</p>
+                      <Quote>{glueBrackets(dhikr.text)}</Quote>
+                    </>
+                  ) : null}
                   {v.scope && <p className="text-sm text-muted-foreground leading-relaxed">{v.scope}</p>}
                   <EvidenceList items={v.evidence} />
                 </div>

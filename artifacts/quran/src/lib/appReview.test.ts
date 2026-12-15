@@ -51,17 +51,17 @@ describe("when a review may be requested", () => {
     expect(reviewEligible({ ...used(), firstSeen: 0 }, NOW)).toBe(false);
   });
 
-  it("keeps requests at least fourteen days apart (Apple: a week or two)", () => {
-    expect(reviewEligible({ ...used(), attempts: [NOW - 14 * DAY + 1000] }, NOW)).toBe(false);
-    expect(reviewEligible({ ...used(), attempts: [NOW - 14 * DAY] }, NOW)).toBe(true);
+  it("keeps requests at least seven days apart (at most one a week)", () => {
+    expect(reviewEligible({ ...used(), attempts: [NOW - 7 * DAY + 1000] }, NOW)).toBe(false);
+    expect(reviewEligible({ ...used(), attempts: [NOW - 7 * DAY] }, NOW)).toBe(true);
   });
 
-  it("allows at most three requests in any 365 days, like StoreKit", () => {
-    const three = [NOW - 300 * DAY, NOW - 150 * DAY, NOW - 20 * DAY];
+  it("allows at most five requests in any 365 days", () => {
+    const three = [NOW - 300 * DAY, NOW - 250 * DAY, NOW - 150 * DAY, NOW - 60 * DAY, NOW - 20 * DAY];
     expect(reviewEligible({ ...used(), attempts: three }, NOW)).toBe(false);
     // The oldest one leaves the 365-day window.
     expect(reviewEligible({ ...used(), attempts: three }, NOW - 300 * DAY + 365 * DAY)).toBe(true);
-    expect(REVIEW_RULES).toMatchObject({ maxPerWindow: 3, windowDays: 365, minDaysBetween: 14 });
+    expect(REVIEW_RULES).toMatchObject({ maxPerWindow: 5, windowDays: 365, minDaysBetween: 7 });
   });
 
   it("pauses for 30 days after the person opened the store page themselves (not treated as rated)", () => {
@@ -69,7 +69,7 @@ describe("when a review may be requested", () => {
     expect(reviewEligible({ ...used(), manualOpenedAt: NOW - 30 * DAY }, NOW)).toBe(true);
   });
 
-  it("over a simulated year and a half never exceeds three requests a year (so never three a month), spaced by 14 days or more", async () => {
+  it("over a simulated year and a half never exceeds five requests a year, at most one a week", async () => {
     reviewStore.set(used());
     const asked: number[] = [];
     for (let h = 0; h < 540 * 24; h += 12) {
@@ -78,10 +78,8 @@ describe("when a review may be requested", () => {
     }
     for (let i = 0; i < asked.length; i++) {
       const inYear = asked.filter((x) => x <= asked[i] && asked[i] - x < 365 * DAY);
-      expect(inYear.length).toBeLessThanOrEqual(3);
-      const inMonth = asked.filter((x) => x <= asked[i] && asked[i] - x < 30 * DAY);
-      expect(inMonth.length).toBeLessThanOrEqual(3);
-      if (i) expect(asked[i] - asked[i - 1]).toBeGreaterThanOrEqual(14 * DAY);
+      expect(inYear.length).toBeLessThanOrEqual(5);
+      if (i) expect(asked[i] - asked[i - 1]).toBeGreaterThanOrEqual(7 * DAY);
     }
     expect(asked.length).toBeGreaterThan(0);
     expect(reviewStore.get().deferred.length).toBeGreaterThan(0);

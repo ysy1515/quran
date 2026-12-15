@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import raw from "./hisn-al-muslim.json";
-import { HISN_CHAPTERS, countFollowsText, hisnCount, hisnDhikr, normalizeArabic, searchHisn } from "./index";
+import { HISN_CHAPTERS, countFollowsText, glueBrackets, hisnCount, hisnDhikr, normalizeArabic, searchHisn } from "./index";
 import { DHIKR_INFO, NO_VIRTUE_TEXT, dhikrInfo, virtueReviewed } from "./virtues";
 import { ATHKAR_CATEGORIES } from "../athkar";
 
@@ -120,6 +120,12 @@ describe("virtues and sources", () => {
     }
   });
 
+  it("every established virtue says the virtue itself: its own hadith words or the dhikr's text", () => {
+    for (const [key, info] of Object.entries(DHIKR_INFO)) {
+      for (const v of info.virtues ?? []) expect(Boolean(v.text) || v.quoteDhikr === true, `dhikr ${key}`).toBe(true);
+    }
+  });
+
   it("reviews the evidence of every one of the 267 athkar", () => {
     for (let n = 1; n <= 267; n++) expect(virtueReviewed(n), `dhikr ${n}`).toBe(true);
     expect(Object.keys(DHIKR_INFO)).toHaveLength(267);
@@ -130,5 +136,15 @@ describe("virtues and sources", () => {
       expect(dhikrInfo(n).virtues).toBeUndefined();
       expect(dhikrInfo(n).unestablished).toBeDefined();
     }
+  });
+});
+
+describe("bracket display", () => {
+  it("keeps brackets with their words without changing the stored text", () => {
+    expect(glueBrackets("( الحمد لله )")).toBe("(\u00A0الحمد لله\u00A0)");
+    expect(glueBrackets("((سبحان الله))")).toBe("((سبحان الله))");
+    expect(glueBrackets("﴿ قل هو الله ﴾")).toBe("﴿\u00A0قل هو الله\u00A0﴾");
+    expect(glueBrackets("a ( b ) c").replace(/\u00A0/g, " ")).toBe("a ( b ) c");
+    expect(hisnDhikr(1).text.includes("\u00A0")).toBe(false);
   });
 });

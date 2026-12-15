@@ -28,6 +28,8 @@ export interface Evidence {
 export interface Virtue {
   /** The words of the hadith that state the virtue. Omitted when the dhikr text is itself that hadith. */
   text?: string;
+  /** The dhikr's own text (the book's wording) is the hadith that states the virtue; the sheet quotes it. */
+  quoteDhikr?: boolean;
   evidence: Evidence[];
   /** How far the virtue applies to this text, count and time. */
   scope?: string;
@@ -288,12 +290,12 @@ const DHIKR_INFO_DAILY: Record<number, DhikrInfo> = {
   // ------------------------------------------------ الصلاة على النبي ﷺ
   53: { sources: [bukhari("3370")] },
   54: { sources: [muslim("407")] },
-  219: { virtues: [{ evidence: [muslim("384")] }] },
-  220: { virtues: [{ evidence: [albani("غاية المرام", "125", "صحيح")] }] },
+  219: { virtues: [{ quoteDhikr: true, evidence: [muslim("384")] }] },
+  220: { virtues: [{ quoteDhikr: true, evidence: [albani("غاية المرام", "125", "صحيح")] }] },
   221: { sources: [albani("صحيح الترغيب", "1683", "صحيح")] },
-  222: { virtues: [{ evidence: [albani("صحيح النسائي", "1281", "صحيح")] }] },
+  222: { virtues: [{ quoteDhikr: true, evidence: [albani("صحيح النسائي", "1281", "صحيح")] }] },
   223: {
-    virtues: [{ evidence: [albani("الآيات البينات", "43", "باللفظ المذكور إلا أنه قال: \"... روحي حتى أرد عليه السلام\"، وإسناده حسن")] }],
+    virtues: [{ quoteDhikr: true, evidence: [albani("الآيات البينات", "43", "باللفظ المذكور إلا أنه قال: \"... روحي حتى أرد عليه السلام\"، وإسناده حسن")] }],
   },
 
   // ------------------------------------------------ الاستغفار والتوبة (باب 129) وكفارة المجلس
@@ -307,23 +309,23 @@ const DHIKR_INFO_DAILY: Record<number, DhikrInfo> = {
   },
   248: { sources: [bukhari("6307")] },
   249: { sources: [muslim("2702")] },
-  250: { virtues: [{ evidence: [albani("صحيح الترمذي", "3577", "صحيح")] }] },
+  250: { virtues: [{ quoteDhikr: true, evidence: [albani("صحيح الترمذي", "3577", "صحيح")] }] },
   251: { sources: [albani("صحيح الترمذي", "3579", "صحيح"), albani("صحيح الترغيب", "628", "صحيح")] },
   252: { sources: [muslim("482")] },
   253: { sources: [muslim("2702")] },
 
   // ------------------------------------------------ فضل التسبيح والتحميد والتهليل والتكبير (باب 130)
-  254: { virtues: [{ evidence: [bukhari("6405")] }] },
-  255: { virtues: [{ evidence: [muslim("2693")] }] },
-  256: { virtues: [{ evidence: [bukhari("6406")] }] },
-  257: { virtues: [{ evidence: [muslim("2695")] }] },
-  258: { virtues: [{ evidence: [muslim("2698")] }] },
-  259: { virtues: [{ evidence: [albani("هداية الرواة", "2244", "صحيح")] }] },
-  260: { virtues: [{ evidence: [muslim("2704")] }] },
-  261: { virtues: [{ evidence: [muslim("2137")] }] },
+  254: { virtues: [{ quoteDhikr: true, evidence: [bukhari("6405")] }] },
+  255: { virtues: [{ quoteDhikr: true, evidence: [muslim("2693")] }] },
+  256: { virtues: [{ quoteDhikr: true, evidence: [bukhari("6406")] }] },
+  257: { virtues: [{ quoteDhikr: true, evidence: [muslim("2695")] }] },
+  258: { virtues: [{ quoteDhikr: true, evidence: [muslim("2698")] }] },
+  259: { virtues: [{ quoteDhikr: true, evidence: [albani("هداية الرواة", "2244", "صحيح")] }] },
+  260: { virtues: [{ quoteDhikr: true, evidence: [muslim("2704")] }] },
+  261: { virtues: [{ quoteDhikr: true, evidence: [muslim("2137")] }] },
   262: { sources: [muslim("2696")] },
   263: { sources: [muslim("2697")] },
-  264: { virtues: [{ evidence: [albani("صحيح الترمذي", "3383", "حسن")] }] },
+  264: { virtues: [{ quoteDhikr: true, evidence: [albani("صحيح الترمذي", "3383", "حسن")] }] },
 
   // ------------------------------------------------ الاستعاذات
   138: { sources: [muslim("2203")] },

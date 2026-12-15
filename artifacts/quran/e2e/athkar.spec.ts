@@ -82,6 +82,15 @@ test("«فضل الذكر ومصدره» shows a verified virtue with its source
   await page.locator('[data-dhikr="1"]').getByTestId("dhikr-info-btn").click();
   await expect(sheet.getByTestId("dhikr-no-virtue")).toBeVisible();
   await expect(sheet.getByTestId("dhikr-not-reviewed")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  // A virtue is always shown in words: the hadith quoted, or the dhikr's own text when that is the hadith.
+  await page.goto("/athkar/hisn/5");
+  await page.locator('[data-dhikr="9"]').getByTestId("dhikr-info-btn").click();
+  await expect(sheet.getByTestId("dhikr-virtue")).toContainText("سَترُ ما بينَ الجنِّ");
+  await page.keyboard.press("Escape");
+  await page.goto("/athkar/hisn/130");
+  await page.locator('[data-dhikr="254"]').getByTestId("dhikr-info-btn").click();
+  await expect(sheet.getByTestId("dhikr-virtue")).toContainText("الفضل في الحديث نفسه");
 });
 
 test("every dhikr card has an info button and a bookmark button", async ({ page }) => {
