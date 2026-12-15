@@ -21,6 +21,7 @@ import TafsirPanel from "@/components/TafsirPanel";
 import { FONT_SIZE_MAX, FONT_SIZE_MIN, recordProgress, useReaderSettings, useReadingStop } from "@/lib/userData";
 import { toggleBookmark, toggleFavorite, useBookmarks, useFavorites } from "@/lib/bookmarks";
 import { completeCurrentPortion, undoLastPortion, useKhatmah } from "@/lib/khatmah";
+import { recordReviewMoment } from "@/lib/appReview";
 import { createReadingTracker } from "@/lib/readingTime";
 import { copyToClipboard, formatAyahForCopy } from "@/lib/clipboard";
 import { shareOrCopy } from "@/lib/share";
@@ -189,6 +190,7 @@ export default function Mushaf() {
     if (!khatmah.current) return;
     const n = khatmah.current.index + 1;
     completeCurrentPortion();
+    recordReviewMoment("wird");
     hapticSuccess();
     toast.success(`تم تسجيل الورد ${ar(n)}`, { action: { label: "تراجع", onClick: () => undoLastPortion() } });
     navigate("/", { replace: true });

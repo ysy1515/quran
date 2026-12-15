@@ -6,6 +6,7 @@ import Screen from "@/components/shell/Screen";
 import { Icon } from "@/components/icons/Icon";
 import FeatureArt from "@/components/art/FeatureArt";
 import { completeCurrentPortion, isWithin, portionSizeLabel, undoLastPortion, useKhatmah, type Portion } from "@/lib/khatmah";
+import { recordReviewMoment } from "@/lib/appReview";
 import { useReadingProgress } from "@/lib/userData";
 import { ar, awradLabel, juzLabel, shortDate } from "@/lib/format";
 import { readerHref } from "@/lib/useQuranLinks";
@@ -213,6 +214,7 @@ export default function Home() {
     if (!k.current) return;
     const done = k.current.index;
     completeCurrentPortion();
+    recordReviewMoment("wird");
     hapticSuccess();
     const last = k.completed + 1 === k.total;
     const doneText = k.fullPlan ? "أتممت الختمة، تقبّل الله منك" : "أتممت خطة القراءة، تقبّل الله منك";

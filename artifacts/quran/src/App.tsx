@@ -21,6 +21,8 @@ import Adhan from "@/pages/Adhan";
 import AdhanSettings from "@/pages/AdhanSettings";
 import Athkar from "@/pages/Athkar";
 import AthkarCategory from "@/pages/AthkarCategory";
+import HisnIndex from "@/pages/HisnIndex";
+import HisnChapter from "@/pages/HisnChapter";
 import TafsirPage from "@/pages/TafsirPage";
 import Support from "@/pages/Support";
 import Privacy from "@/pages/Privacy";
@@ -64,6 +66,8 @@ function Router() {
         <Route path="/qibla" component={Qibla} />
         <Route path="/adhan/settings" component={AdhanSettings} />
         <Route path="/athkar" component={Athkar} />
+        <Route path="/athkar/hisn" component={HisnIndex} />
+        <Route path="/athkar/hisn/:chapter" component={HisnChapter} />
         <Route path="/athkar/:id" component={AthkarCategory} />
         <Route path="/tafsir-translations" component={TafsirPage} />
         <Route component={NotFound} />

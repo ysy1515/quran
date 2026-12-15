@@ -972,3 +972,15 @@ a.list-row:active {
   display: inline-block;
   line-height: 0;
 }
+
+/* Athkar: brief highlight of the dhikr reached from «متابعة الأذكار» or a search result. */
+@keyframes athkarFlash {
+  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-gold, #c9a227) 70%, transparent); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
+.athkar-flash {
+  animation: athkarFlash 1.2s ease-out 2;
+}
+@media (prefers-reduced-motion: reduce) {
+  .athkar-flash { animation: none; }
+}

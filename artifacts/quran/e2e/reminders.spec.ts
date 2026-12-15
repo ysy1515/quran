@@ -118,20 +118,41 @@ test("rate app opens the native store review action and persists the cooldown", 
   await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("native:quran.review.v1") ?? "{}").manualOpenedAt)).toBeGreaterThan(0);
 });
 
-test("automatic review waits for established use and is not repeated after reload", async ({ page }) => {
+test("automatic review is asked only after finishing athkar, once, and never again on reopening", async ({ page }) => {
   await nativeBridge(page);
   await page.addInitScript(() => {
     if (sessionStorage.getItem("review-seeded")) return;
     sessionStorage.setItem("review-seeded", "1");
     localStorage.setItem("native:quran.review.v1", JSON.stringify({ firstSeen: Date.now() - 8 * 86400000,
       activeDays: ["2026-10-20", "2026-10-21", "2026-10-22"], attempts: [], manualOpenedAt: null }));
-    localStorage.setItem("native:quran.readingTime.v1", JSON.stringify({ seconds: 650, since: "2026-10-20T12:00:00Z" }));
   });
+  const asked = () => page.evaluate(() => localStorage.getItem("native:review:requestReview"));
   await page.goto("/");
-  await expect.poll(() => page.evaluate(() => localStorage.getItem("native:review:requestReview")), { timeout: 8000 }).toBe("1");
+  await page.waitForTimeout(3000);
+  expect(await asked()).toBeNull(); // opening the app is not an achievement
+  await page.goto("/athkar/morning");
+  await page.getByTestId("athkar-finish").click();
+  await expect.poll(asked, { timeout: 8000 }).toBe("1");
   await page.reload();
-  await page.waitForTimeout(4500);
-  expect(await page.evaluate(() => localStorage.getItem("native:review:requestReview"))).toBe("1");
+  await page.waitForTimeout(3000);
+  expect(await asked()).toBe("1");
+  // A second session the same day is within the 3-day gap: logged, not asked.
+  await page.getByTestId("athkar-finish").click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("native:quran.review.v1") ?? "{}").deferred?.length)).toBe(1);
+  expect(await asked()).toBe("1");
+});
+
+test("the athkar bookmark is kept in native storage and restored after a restart", async ({ page }) => {
+  await nativeBridge(page);
+  await page.goto("/athkar/evening");
+  await page.locator('[data-dhikr="86"]').getByTestId("dhikr-bookmark-btn").click();
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("native:quran.athkarBookmark.v1") ?? "null")?.n)).toBe(86);
+  // Simulate the WebView losing localStorage: only the native copy is left.
+  await page.evaluate(() => localStorage.removeItem("quran.athkarBookmark.v1"));
+  await page.goto("/athkar");
+  await page.getByTestId("athkar-continue-link").click();
+  await expect(page).toHaveURL(/\/athkar\/evening\?resume=1$/);
+  await expect(page.locator('[data-dhikr="86"]').getByTestId("bookmark-ribbon")).toBeVisible();
 });
 
 test("qibla uses a fresh fix, hides unreliable readings and stops on exit", async ({ page }) => {

@@ -10,10 +10,11 @@ import { readingTimeStore } from "./readingTime";
 import { remindersStore } from "./reminders";
 import { progressStore, readingStopStore, settingsStore } from "./userData";
 import { reviewStore } from "./appReview";
+import { athkarBookmarkStore } from "./athkarBookmark";
 
 void [bookmarksStore, favoritesStore, dhikrStore, khatmahStore, adhanPrefsStore, coordsStore, placeStore];
 void [readingTimeStore, remindersStore, progressStore, readingStopStore, settingsStore];
-void reviewStore;
+void [reviewStore, athkarBookmarkStore];
 
 /** Personal data kept in native storage on iOS/Android. Key names are unchanged from localStorage. */
 export const DURABLE_KEYS = [
@@ -30,6 +31,7 @@ export const DURABLE_KEYS = [
   "adhan_prefs",
   "adhan_coords",
   "quran.adhanPlace.v1",
+  "quran.athkarBookmark.v1",
 ] as const;
 
 const CALL_TIMEOUT_MS = 3000;
