@@ -120,6 +120,12 @@ describe("virtues and sources", () => {
     }
   });
 
+  it("every established virtue says the virtue itself: its own hadith words or the dhikr's text", () => {
+    for (const [key, info] of Object.entries(DHIKR_INFO)) {
+      for (const v of info.virtues ?? []) expect(Boolean(v.text) || v.quoteDhikr === true, `dhikr ${key}`).toBe(true);
+    }
+  });
+
   it("reviews the evidence of every one of the 267 athkar", () => {
     for (let n = 1; n <= 267; n++) expect(virtueReviewed(n), `dhikr ${n}`).toBe(true);
     expect(Object.keys(DHIKR_INFO)).toHaveLength(267);
