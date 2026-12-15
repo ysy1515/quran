@@ -21,6 +21,12 @@ describe("Khamis Mushait prayer times (Umm al-Qura)", () => {
     expect(utc(t.isha)).toBe("16:07");
   });
 
+  it("15 Dec 2026: Asr is 15:13 (Shafi default) and 16:00 only if Hanafi is chosen", () => {
+    const t = times(new Date(2026, 11, 15, 9));
+    expect(utc(t.asr)).toBe("12:13");
+    expect(utc(times(new Date(2026, 11, 15, 9), "Hanafi").asr)).toBe("13:00");
+  });
+
   it("is rounded to whole minutes", () => {
     for (const d of Object.values(times(new Date(2026, 9, 31)))) expect(d.getUTCSeconds()).toBe(0);
   });
@@ -81,7 +87,7 @@ describe("saved prayer settings", () => {
   });
 
   it("adds the new sound setting to prefs saved by older builds without touching the rest", () => {
-    const old = { enabled: true, muezzinId: "adhan-3", enabledPrayers: ["fajr", "isha"], snoozedUntil: null, calcMethod: "UmmAlQura", madhab: "Shafi", reminderMinutes: 5, prefsVersion: 2 };
+    const old = { enabled: true, muezzinId: "adhan-3", enabledPrayers: ["fajr", "isha"], snoozedUntil: null, calcMethod: "UmmAlQura", madhab: "Shafi", reminderMinutes: 5, prefsVersion: 3 };
     const out = parseAdhanPrefs(old)!;
     expect(out).toMatchObject(old);
     expect(out.alertSound).toBe("adhan");

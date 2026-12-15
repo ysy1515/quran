@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import raw from "./hisn-al-muslim.json";
-import { HISN_CHAPTERS, countFollowsText, hisnCount, hisnDhikr, normalizeArabic, searchHisn } from "./index";
+import { HISN_CHAPTERS, countFollowsText, glueBrackets, hisnCount, hisnDhikr, normalizeArabic, searchHisn } from "./index";
 import { DHIKR_INFO, NO_VIRTUE_TEXT, dhikrInfo, virtueReviewed } from "./virtues";
 import { ATHKAR_CATEGORIES } from "../athkar";
 
@@ -130,5 +130,15 @@ describe("virtues and sources", () => {
       expect(dhikrInfo(n).virtues).toBeUndefined();
       expect(dhikrInfo(n).unestablished).toBeDefined();
     }
+  });
+});
+
+describe("bracket display", () => {
+  it("keeps brackets with their words without changing the stored text", () => {
+    expect(glueBrackets("( الحمد لله )")).toBe("(\u00A0الحمد لله\u00A0)");
+    expect(glueBrackets("((سبحان الله))")).toBe("((سبحان الله))");
+    expect(glueBrackets("﴿ قل هو الله ﴾")).toBe("﴿\u00A0قل هو الله\u00A0﴾");
+    expect(glueBrackets("a ( b ) c").replace(/\u00A0/g, " ")).toBe("a ( b ) c");
+    expect(hisnDhikr(1).text.includes("\u00A0")).toBe(false);
   });
 });

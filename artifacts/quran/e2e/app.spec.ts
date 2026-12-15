@@ -207,7 +207,7 @@ test.describe("existing data", () => {
       "quran.readingStop.v1": { surahNumber: 18, verseNumber: 10, pageNumber: 294, surahName: "الكهف", createdAt: "2026-10-10T10:00:00.000Z" },
       "quran.progress.v1": { lastSurahNumber: 36, lastVerseNumber: 1, lastPageNumber: 440, lastSurahName: "يس", updatedAt: "2026-10-10T10:00:00.000Z" },
       "dhikr-state": { presetText: "أَسْتَغْفِرُ اللَّهَ", target: 100, sessions: 7 },
-      adhan_prefs: { enabled: false, muezzinId: "adhan-3", enabledPrayers: ["fajr"], snoozedUntil: null, calcMethod: "Egyptian", madhab: "Hanafi", reminderMinutes: 10, prefsVersion: 2 },
+      adhan_prefs: { enabled: false, muezzinId: "adhan-3", enabledPrayers: ["fajr"], snoozedUntil: null, calcMethod: "Egyptian", madhab: "Hanafi", reminderMinutes: 10, prefsVersion: 3 },
       adhan_coords: { lat: 24.71, lng: 46.67 },
     };
     await open(page, "/", seed);
@@ -224,6 +224,19 @@ test.describe("existing data", () => {
     await expect(page.getByTestId("calc-method")).toHaveValue("Egyptian");
     await expect(page.getByRole("tab", { name: "حنفي" })).toHaveAttribute("aria-selected", "true");
     await expect(page.getByRole("radio", { name: /أذان ٣/ })).toHaveAttribute("aria-checked", "true");
+  });
+});
+
+test.describe("Asr method", () => {
+  test("prefs saved as Hanafi by an older build move to the standard Asr once, and the row names the method", async ({ page }) => {
+    const seed = {
+      adhan_prefs: { enabled: false, muezzinId: "adhan-3", enabledPrayers: ["fajr"], snoozedUntil: null, calcMethod: "UmmAlQura", madhab: "Hanafi", reminderMinutes: 0, prefsVersion: 2 },
+      adhan_coords: { lat: 18.3, lng: 42.7333 },
+    };
+    await open(page, "/adhan", seed);
+    await expect(page.getByTestId("asr-method")).toHaveText("(حسب الجمهور)");
+    await page.goto("/adhan/settings");
+    await expect(page.getByRole("tab", { name: "حنفي" })).toHaveAttribute("aria-selected", "false");
   });
 });
 

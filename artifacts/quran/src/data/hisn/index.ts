@@ -125,3 +125,12 @@ export function searchHisn(query: string): HisnSearchResult[] {
   }
   return out;
 }
+
+/**
+ * Display-only helper: keeps an opening bracket with the next word and a closing
+ * bracket with the previous word, so a bracket never wraps onto a line of its own.
+ * The space is replaced by a no-break space; the stored text is never changed.
+ */
+export function glueBrackets(text: string): string {
+  return text.replace(/([(\uFD3F«[])[ \t]+/g, "$1\u00A0").replace(/[ \t]+([)\]\uFD3E»])/g, "\u00A0$1");
+}
