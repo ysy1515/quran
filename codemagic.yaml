@@ -398,6 +398,162 @@ workflows:
   # Android. The two iOS workflows above are unchanged. Both Android workflows
   # run only when started by hand in Codemagic (no triggering section).
   # ---------------------------------------------------------------------------
+  # Launch smoke test: builds the app unsigned for the iPad simulator, installs and
+  # launches it, and keeps the crash reports and screenshots as artifacts. It never
+  # signs and never uploads. The other workflows above are unchanged.
+  ios-ipad-launch-test:
+    name: iOS iPad Launch Test (no upload)
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+
+    environment:
+      node: 22
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Check repository structure
+        script: |
+          set -euo pipefail
+
+          echo "Current directory:"
+          pwd
+
+          echo "CM_BUILD_DIR:"
+          echo "$CM_BUILD_DIR"
+
+          echo "Repository files:"
+          ls -la "$CM_BUILD_DIR"
+
+          echo "Quran app files:"
+          ls -la "$CM_BUILD_DIR/artifacts/quran"
+
+          echo "Node version:"
+          node --version
+
+      - name: Install pnpm without Corepack
+        script: |
+          set -euo pipefail
+
+          cd "$CM_BUILD_DIR"
+
+          echo "Disable Corepack to avoid yarn packageManager conflict"
+          corepack disable || true
+
+          echo "Install pnpm globally using npm"
+          npm install -g pnpm@10.26.1
+
+          echo "pnpm version:"
+          pnpm --version
+
+      - name: Clean install workspace dependencies
+        script: |
+          set -euo pipefail
+
+          cd "$CM_BUILD_DIR"
+
+          echo "Clean node_modules to avoid missing native optional dependencies"
+          rm -rf node_modules
+          find . -name "node_modules" -type d -prune -exec rm -rf '{}' +
+
+          echo "Prune pnpm store"
+          pnpm store prune || true
+
+          echo "Install workspace dependencies"
+          pnpm install --force --no-frozen-lockfile --config.optional=true
+
+      - name: Install required macOS ARM64 native packages
+        script: |
+          set -euo pipefail
+
+          cd "$CM_BUILD_DIR"
+
+          echo "Install Rollup and LightningCSS native packages for macOS ARM64"
+          pnpm add -Dw @rollup/rollup-darwin-arm64@4.59.0 lightningcss-darwin-arm64@1.31.1 --config.optional=true
+
+          echo "Verify Rollup native package"
+          node -e "require('@rollup/rollup-darwin-arm64'); console.log('Rollup native OK')"
+
+          echo "Verify LightningCSS native binary exists"
+          find "$CM_BUILD_DIR/node_modules/.pnpm" -name "lightningcss.darwin-arm64.node" -print -quit
+
+      - name: Build mobile web app
+        script: |
+          set -euo pipefail
+
+          cd "$CM_BUILD_DIR/artifacts/quran"
+
+          echo "Building mobile web app"
+          pnpm build:mobile
+
+          echo "Check mobile build output"
+          ls -la dist
+          ls -la dist/mobile
+
+      - name: Sync Capacitor iOS
+        script: |
+          set -euo pipefail
+
+          cd "$CM_BUILD_DIR/artifacts/quran"
+
+          echo "Sync Capacitor iOS"
+          npx cap sync ios
+
+      - name: Build for the iPad simulator
+        script: |
+          set -euo pipefail
+          cd "$CM_BUILD_DIR/artifacts/quran/ios/App"
+          xcodebuild -project App.xcodeproj -scheme App -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd \
+            CODE_SIGNING_ALLOWED=NO build | tail -40
+          ls -d /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+
+      - name: Launch on an iPad simulator and collect logs
+        script: |
+          set -uo pipefail
+          mkdir -p /tmp/launch
+          xcrun simctl list devices available | grep -i ipad | head -5 | tee /tmp/launch/devices.txt
+          UDID="$(xcrun simctl list devices available | grep -i 'iPad' | grep -v -i 'mini' | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')"
+          echo "iPad simulator: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b || true
+          xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" com.yahya.quran 2>&1 | tee /tmp/launch/console.txt
+          sleep 25
+          xcrun simctl io "$UDID" screenshot /tmp/launch/after-25s.png || true
+          xcrun simctl spawn "$UDID" launchctl list | grep -i "UIKitApplication" | tee /tmp/launch/process.txt || echo "NOT RUNNING" | tee /tmp/launch/process.txt
+          sleep 90
+          xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "App" OR eventMessage CONTAINS "com.yahya.quran"' > /tmp/launch/all-log.txt 2>&1 || true
+          grep -v -E "jetsam|runningboardd" /tmp/launch/all-log.txt | tail -60 | cut -c1-300
+          grep -E "App\[|com\.yahya\.quran|Terminating|terminat|crash|Fatal|fatal|exception|Exception|SIGABRT|EXC_|jetsam|killed" /tmp/launch/all-log.txt | tail -80 | tee /tmp/launch/app-log.txt
+          cp -R ~/Library/Logs/DiagnosticReports /tmp/launch/crash-reports 2>/dev/null || true
+          ls -la /tmp/launch /tmp/launch/crash-reports 2>/dev/null || true
+          for f in /tmp/launch/crash-reports/App-*.ips; do
+            [ -f "$f" ] || continue
+            echo "=== CRASH REPORT $f"
+            python3 - "$f" <<'PY'
+          import json, sys
+          lines = open(sys.argv[1]).read().split("\n", 1)
+          d = json.loads(lines[1])
+          print("exception:", d.get("exception"))
+          print("termination:", d.get("termination"))
+          print("asi:", d.get("asi"))
+          print("device/os:", d.get("modelCode"), d.get("osVersion"))
+          imgs = d.get("usedImages", [])
+          for t in d.get("threads", []):
+              if t.get("triggered"):
+                  for fr in t.get("frames", [])[:25]:
+                      im = imgs[fr["imageIndex"]].get("name") if fr.get("imageIndex") is not None else "?"
+                      print("  ", im, fr.get("symbol"), fr.get("sourceFile", ""), fr.get("sourceLine", ""))
+          PY
+          done
+          tail -60 /tmp/launch/console.txt || true
+          if grep -q "NOT RUNNING" /tmp/launch/process.txt; then echo "The app is not running: it crashed or exited" >&2; exit 1; fi
+
+    artifacts:
+      - /tmp/launch/**
+
+  # ---------------------------------------------------------------------------
 
   # Verify-only: builds the release Android App Bundle without signing and
   # without uploading anywhere. Needs no secrets.
