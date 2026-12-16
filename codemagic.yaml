@@ -518,11 +518,12 @@ workflows:
           xcrun simctl boot "$UDID" || true
           xcrun simctl bootstatus "$UDID" -b || true
           xcrun simctl install "$UDID" /tmp/dd/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch --console-pty "$UDID" com.yahya.quran > /tmp/launch/console.txt 2>&1 &
+          xcrun simctl launch "$UDID" com.yahya.quran 2>&1 | tee /tmp/launch/console.txt
           sleep 25
           xcrun simctl io "$UDID" screenshot /tmp/launch/after-25s.png || true
-          xcrun simctl spawn "$UDID" launchctl list | grep -i yahya | tee /tmp/launch/process.txt || echo "NOT RUNNING" | tee /tmp/launch/process.txt
-          xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "App"' --style compact > /tmp/launch/app-log.txt 2>&1 || true
+          xcrun simctl spawn "$UDID" launchctl list | grep -i "UIKitApplication" | tee /tmp/launch/process.txt || echo "NOT RUNNING" | tee /tmp/launch/process.txt
+          xcrun simctl spawn "$UDID" log show --last 3m --style compact > /tmp/launch/all-log.txt 2>&1 || true
+          grep -E "App\[|com\.yahya\.quran|Terminating|terminat|crash|Fatal|fatal|exception|Exception|SIGABRT|EXC_|jetsam|killed" /tmp/launch/all-log.txt | tail -80 | tee /tmp/launch/app-log.txt
           cp -R ~/Library/Logs/DiagnosticReports /tmp/launch/crash-reports 2>/dev/null || true
           ls -la /tmp/launch /tmp/launch/crash-reports 2>/dev/null || true
           tail -60 /tmp/launch/console.txt || true
