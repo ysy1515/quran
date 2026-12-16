@@ -522,7 +522,9 @@ workflows:
           sleep 25
           xcrun simctl io "$UDID" screenshot /tmp/launch/after-25s.png || true
           xcrun simctl spawn "$UDID" launchctl list | grep -i "UIKitApplication" | tee /tmp/launch/process.txt || echo "NOT RUNNING" | tee /tmp/launch/process.txt
-          xcrun simctl spawn "$UDID" log show --last 3m --style compact > /tmp/launch/all-log.txt 2>&1 || true
+          sleep 90
+          xcrun simctl spawn "$UDID" log show --last 3m --style compact --predicate 'process == "App" OR eventMessage CONTAINS "com.yahya.quran"' > /tmp/launch/all-log.txt 2>&1 || true
+          grep -v -E "jetsam|runningboardd" /tmp/launch/all-log.txt | tail -60 | cut -c1-300
           grep -E "App\[|com\.yahya\.quran|Terminating|terminat|crash|Fatal|fatal|exception|Exception|SIGABRT|EXC_|jetsam|killed" /tmp/launch/all-log.txt | tail -80 | tee /tmp/launch/app-log.txt
           cp -R ~/Library/Logs/DiagnosticReports /tmp/launch/crash-reports 2>/dev/null || true
           ls -la /tmp/launch /tmp/launch/crash-reports 2>/dev/null || true
